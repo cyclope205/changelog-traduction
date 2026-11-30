@@ -22,11 +22,11 @@ from urllib.parse import urlparse
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import (
+    EVENT_HOMEASSISTANT_STARTED,
+    EVENT_STATE_CHANGED,
     CoreState,
     Event,
     HomeAssistant,
-    EVENT_HOMEASSISTANT_STARTED,
-    EVENT_STATE_CHANGED,
 )
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
@@ -136,27 +136,63 @@ LANGUAGE_NAMES: dict[str, str] = {
 FALLBACK_STRINGS: dict[str, dict[str, str]] = {
     "en": {
         "notif_title": "Update: {title}",
-        "no_changelog": "Update available for {title}{version} - release notes unavailable for this source.",
-        "translation_failed": "{title}: update available (automatic translation failed - {reason}).",
-        "translation_failed_generic": "{title}: update available. Summary unavailable. The {provider} service appears to be temporarily unavailable (overload, etc.).",
+        "no_changelog": (
+            "Update available for {title}{version} - release notes unavailable "
+            "for this source."
+        ),
+        "translation_failed": (
+            "{title}: update available (automatic translation failed - "
+            "{reason})."
+        ),
+        "translation_failed_generic": (
+            "{title}: update available. Summary unavailable. The {provider} "
+            "service appears to be temporarily unavailable (overload, etc.)."
+        ),
     },
     "fr": {
         "notif_title": "Mise à jour : {title}",
-        "no_changelog": "Mise à jour disponible pour {title}{version} — notes de version non disponibles pour cette source.",
-        "translation_failed": "{title} : mise à jour disponible (traduction automatique indisponible — {reason}).",
-        "translation_failed_generic": "{title} : mise à jour disponible. Résumé indisponible. Le service {provider} semble temporairement indisponible (surcharge, etc.).",
+        "no_changelog": (
+            "Mise à jour disponible pour {title}{version} — notes de version "
+            "non disponibles pour cette source."
+        ),
+        "translation_failed": (
+            "{title} : mise à jour disponible (traduction automatique "
+            "indisponible — {reason})."
+        ),
+        "translation_failed_generic": (
+            "{title} : mise à jour disponible. Résumé indisponible. Le "
+            "service {provider} semble temporairement indisponible (surcharge, etc.)."
+        ),
     },
     "de": {
         "notif_title": "Update: {title}",
-        "no_changelog": "Update verfügbar für {title}{version} - Versionshinweise für diese Quelle nicht verfügbar.",
-        "translation_failed": "{title}: Update verfügbar (automatische Übersetzung fehlgeschlagen - {reason}).",
-        "translation_failed_generic": "{title}: Update verfügbar. Zusammenfassung nicht verfügbar. Der Dienst {provider} scheint vorübergehend nicht verfügbar zu sein (Überlastung usw.).",
+        "no_changelog": (
+            "Update verfügbar für {title}{version} - Versionshinweise für "
+            "diese Quelle nicht verfügbar."
+        ),
+        "translation_failed": (
+            "{title}: Update verfügbar (automatische Übersetzung "
+            "fehlgeschlagen - {reason})."
+        ),
+        "translation_failed_generic": (
+            "{title}: Update verfügbar. Zusammenfassung nicht verfügbar. Der "
+            "Dienst {provider} scheint vorübergehend nicht verfügbar zu sein (Überlastung usw.)."
+        ),
     },
     "es": {
         "notif_title": "Actualización: {title}",
-        "no_changelog": "Actualización disponible para {title}{version}: notas de la versión no disponibles para esta fuente.",
-        "translation_failed": "{title}: actualización disponible (fallo la traducción automática - {reason}).",
-        "translation_failed_generic": "{title}: actualización disponible. Resumen no disponible. El servicio {provider} parece estar temporalmente no disponible (sobrecarga, etc.).",
+        "no_changelog": (
+            "Actualización disponible para {title}{version}: notas de la "
+            "versión no disponibles para esta fuente."
+        ),
+        "translation_failed": (
+            "{title}: actualización disponible (fallo la traducción "
+            "automática - {reason})."
+        ),
+        "translation_failed_generic": (
+            "{title}: actualización disponible. Resumen no disponible. El "
+            "servicio {provider} parece estar temporalmente no disponible (sobrecarga, etc.)."
+        ),
     },
 }
 
@@ -623,7 +659,9 @@ def _ai_task_provider_name(hass: HomeAssistant, ai_task_entity: str | None) -> s
     return provider
 
 
-def _describe_ai_task_failure(hass: HomeAssistant, ai_task_entity: str | None, err: Exception) -> str:
+def _describe_ai_task_failure(
+    hass: HomeAssistant, ai_task_entity: str | None, err: Exception
+) -> str:
     """Build a short, human-readable reason for an AI Task failure.
 
     Includes the AI Task entity's own friendly name (e.g. "Google
@@ -690,7 +728,9 @@ async def _translate_changelog(
         )
         structure = {
             "has_breaking_changes": {
-                "description": "True only if this release contains breaking changes as defined above.",
+                "description": (
+                    "True only if this release contains breaking changes as defined above."
+                ),
                 "required": True,
                 "selector": {"boolean": {}},
             },
@@ -741,7 +781,16 @@ async def _translate_changelog(
             return (
                 str(summary).strip()
                 if summary
-                else _fallback(lang, "translation_failed", title=title, reason=(hass.states.get(ai_task_entity).attributes.get("friendly_name") if ai_task_entity and hass.states.get(ai_task_entity) else (ai_task_entity or "?")))
+                else _fallback(
+                    lang,
+                    "translation_failed",
+                    title=title,
+                    reason=(
+                        hass.states.get(ai_task_entity).attributes.get("friendly_name")
+                        if ai_task_entity and hass.states.get(ai_task_entity)
+                        else (ai_task_entity or "?")
+                    ),
+                )
             )
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning(
@@ -826,7 +875,16 @@ async def _translate_changelog(
             # The AI Task call succeeded but didn't return the expected
             # structured shape at all - genuinely nothing usable to show,
             # same "translation_failed" wording as an outright exception.
-            return _fallback(lang, "translation_failed", title=title, reason=(hass.states.get(ai_task_entity).attributes.get("friendly_name") if ai_task_entity and hass.states.get(ai_task_entity) else (ai_task_entity or "?")))
+            return _fallback(
+                lang,
+                "translation_failed",
+                title=title,
+                reason=(
+                    hass.states.get(ai_task_entity).attributes.get("friendly_name")
+                    if ai_task_entity and hass.states.get(ai_task_entity)
+                    else (ai_task_entity or "?")
+                ),
+            )
         # A well-formed response with all three lists empty is a
         # legitimate result (e.g. a release that's purely internal
         # refactoring/CI with nothing user-facing to report), not a
