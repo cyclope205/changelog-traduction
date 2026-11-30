@@ -93,6 +93,7 @@ def _is_ha_release_notes_url(url: str) -> bool:
         return False
     return parsed.path.startswith(_HA_RELEASE_NOTES_PATH_PREFIXES)
 
+
 MAX_CHANGELOG_CHARS = 4000
 
 # The release-notes HTML page carries a lot of nav/footer noise around the
