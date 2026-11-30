@@ -12,6 +12,7 @@ Read-only: this integration never calls any control/write service other than
 notification and persistent_notification. It does not install updates, does
 not touch your configuration, and does not control any device.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -93,6 +94,7 @@ def _is_ha_release_notes_url(url: str) -> bool:
     return parsed.path.startswith(_HA_RELEASE_NOTES_PATH_PREFIXES)
 
 MAX_CHANGELOG_CHARS = 4000
+
 # The release-notes HTML page carries a lot of nav/footer noise around the
 # actual content, so give it a larger budget than the clean GitHub/Supervisor
 # text sources get.
@@ -137,12 +139,10 @@ FALLBACK_STRINGS: dict[str, dict[str, str]] = {
     "en": {
         "notif_title": "Update: {title}",
         "no_changelog": (
-            "Update available for {title}{version} - release notes unavailable "
-            "for this source."
+            "Update available for {title}{version} - release notes unavailable for this source."
         ),
         "translation_failed": (
-            "{title}: update available (automatic translation failed - "
-            "{reason})."
+            "{title}: update available (automatic translation failed - {reason})."
         ),
         "translation_failed_generic": (
             "{title}: update available. Summary unavailable. The {provider} "
@@ -156,8 +156,7 @@ FALLBACK_STRINGS: dict[str, dict[str, str]] = {
             "non disponibles pour cette source."
         ),
         "translation_failed": (
-            "{title} : mise à jour disponible (traduction automatique "
-            "indisponible — {reason})."
+            "{title} : mise à jour disponible (traduction automatique indisponible — {reason})."
         ),
         "translation_failed_generic": (
             "{title} : mise à jour disponible. Résumé indisponible. Le "
@@ -171,8 +170,7 @@ FALLBACK_STRINGS: dict[str, dict[str, str]] = {
             "diese Quelle nicht verfügbar."
         ),
         "translation_failed": (
-            "{title}: Update verfügbar (automatische Übersetzung "
-            "fehlgeschlagen - {reason})."
+            "{title}: Update verfügbar (automatische Übersetzung fehlgeschlagen - {reason})."
         ),
         "translation_failed_generic": (
             "{title}: Update verfügbar. Zusammenfassung nicht verfügbar. Der "
@@ -186,8 +184,7 @@ FALLBACK_STRINGS: dict[str, dict[str, str]] = {
             "versión no disponibles para esta fuente."
         ),
         "translation_failed": (
-            "{title}: actualización disponible (fallo la traducción "
-            "automática - {reason})."
+            "{title}: actualización disponible (fallo la traducción automática - {reason})."
         ),
         "translation_failed_generic": (
             "{title}: actualización disponible. Resumen no disponible. El "
@@ -294,9 +291,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         latest_version = new_state.attributes.get("latest_version")
         in_flight_key = f"{entity_id}:{latest_version}" if latest_version else entity_id
         if in_flight_key in in_flight:
-            _LOGGER.debug(
-                "Skipping %s: already being processed for %s", entity_id, latest_version
-            )
+            _LOGGER.debug("Skipping %s: already being processed for %s", entity_id, latest_version)
             return
         in_flight.add(in_flight_key)
         try:
@@ -328,7 +323,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         _LOGGER.debug(
             "Processing %s: latest_version=%s release_url=%r already_notified=%s lang=%s",
-            entity_id, latest_version, release_url, old_version, lang,
+            entity_id,
+            latest_version,
+            release_url,
+            old_version,
+            lang,
         )
 
         if latest_version and old_version == latest_version:
@@ -349,9 +348,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             # its changelog straight from Supervisor instead.
             addon_match = ADDON_SLUG_RE.search(entity_picture)
             if addon_match:
-                changelog_text = await _fetch_addon_changelog(
-                    hass, addon_match.group("slug")
-                )
+                changelog_text = await _fetch_addon_changelog(hass, addon_match.group("slug"))
 
         ha_release_match = None
         if not changelog_text:
@@ -372,7 +369,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         _LOGGER.debug(
             "%s: github_match=%s changelog_text_len=%s noisy_source=%s",
-            entity_id, bool(match), len(changelog_text) if changelog_text else 0, noisy_source,
+            entity_id,
+            bool(match),
+            len(changelog_text) if changelog_text else 0,
+            noisy_source,
         )
 
         if changelog_text:
@@ -384,8 +384,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     else latest_version
                 )
             message = await _translate_changelog(
-                hass, options, title, changelog_text, lang,
-                noisy_source=noisy_source, version_line=version_line,
+                hass,
+                options,
+                title,
+                changelog_text,
+                lang,
+                noisy_source=noisy_source,
+                version_line=version_line,
             )
         elif options.get("alert_mode_only"):
             if source_identified:
@@ -399,7 +404,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 # because of a transient failure.
                 _LOGGER.debug(
                     "%s: source identified but fetch failed - skipping "
-                    "without marking as seen, will retry", entity_id,
+                    "without marking as seen, will retry",
+                    entity_id,
                 )
                 return
             # Genuinely no source at all - nothing to classify as breaking
@@ -411,7 +417,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             message = None
         else:
             message = _fallback(
-                lang, "no_changelog", title=title,
+                lang,
+                "no_changelog",
+                title=title,
                 version=f" ({latest_version})" if latest_version else "",
             )
         _LOGGER.debug("%s: final message=%r", entity_id, message)
@@ -562,21 +570,18 @@ async def _fetch_github_release_body(hass: HomeAssistant, match: re.Match) -> st
                         "remaining, resets at unix time %s) - further "
                         "changelog fetches this hour will likely fall "
                         "back to the generic 'update available' message",
-                        remaining, resp.headers.get("X-RateLimit-Reset"),
+                        remaining,
+                        resp.headers.get("X-RateLimit-Reset"),
                     )
                 if resp.status != 200:
-                    _LOGGER.debug(
-                        "GitHub release fetch failed (%s) for %s", resp.status, url
-                    )
+                    _LOGGER.debug("GitHub release fetch failed (%s) for %s", resp.status, url)
                     return None
                 data = await resp.json()
             body = data.get("body")
             return body.strip() if body else None
         except Exception as err:  # noqa: BLE001 - network errors of any kind are non-fatal here
             if attempt == 0:
-                _LOGGER.debug(
-                    "GitHub release fetch error for %s, retrying once: %s", url, err
-                )
+                _LOGGER.debug("GitHub release fetch error for %s, retrying once: %s", url, err)
                 await asyncio.sleep(2)
                 continue
             _LOGGER.debug("GitHub release fetch error for %s: %s", url, err)
@@ -798,7 +803,8 @@ async def _translate_changelog(
                 "notification (alert mode only notifies on confirmed "
                 "breaking changes, so a failed/unknown classification must "
                 "not produce one either)",
-                title, err,
+                title,
+                err,
             )
             return _AI_CLASSIFICATION_UNKNOWN
 
@@ -825,8 +831,7 @@ async def _translate_changelog(
         },
         "fixes": {
             "description": (
-                f"Bullet list in {language_label} of bug fixes in this "
-                "release. Empty list if none."
+                f"Bullet list in {language_label} of bug fixes in this release. Empty list if none."
             ),
             "required": True,
             "selector": {"text": {"multiple": True}},
@@ -905,10 +910,13 @@ async def _translate_changelog(
         # 'update available' notice is sent - never invented content").
         _LOGGER.warning(
             "AI Task translation failed for %s: %s",
-            title, _describe_ai_task_failure(hass, ai_task_entity, err),
+            title,
+            _describe_ai_task_failure(hass, ai_task_entity, err),
         )
         return _fallback(
-            lang, "translation_failed_generic", title=title,
+            lang,
+            "translation_failed_generic",
+            title=title,
             provider=_ai_task_provider_name(hass, ai_task_entity),
         )
 
@@ -956,7 +964,8 @@ async def _deliver(
         if not notify_target:
             _LOGGER.warning(
                 "use_mobile_notification is on but no notify_service is configured "
-                "for %s - skipping mobile notification.", title,
+                "for %s - skipping mobile notification.",
+                title,
             )
         else:
             # notify_target entries are notify.* ENTITY ids picked via the
