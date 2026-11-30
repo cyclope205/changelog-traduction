@@ -1,4 +1,5 @@
 """Config flow for Changelog Traduction."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -70,9 +71,9 @@ class ChangelogTraductionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 # that if they don't touch the field. Setting the default
                 # here explicitly is what actually makes "leave it alone"
                 # mean "use Home Assistant's configured language".
-                vol.Optional(
-                    "language", default=self.hass.config.language
-                ): selector.selector({"language": {}}),
+                vol.Optional("language", default=self.hass.config.language): selector.selector(
+                    {"language": {}}
+                ),
                 vol.Optional("use_persistent_notification", default=True): bool,
                 vol.Optional("use_mobile_notification", default=True): bool,
                 # "Alert mode": when on, the AI is asked to classify each
@@ -93,9 +94,7 @@ class ChangelogTraductionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ),
             }
         )
-        return self.async_show_form(
-            step_id="user", data_schema=schema, errors=errors
-        )
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
 
 class ChangelogTraductionOptionsFlow(config_entries.OptionsFlow):
@@ -138,9 +137,7 @@ class ChangelogTraductionOptionsFlow(config_entries.OptionsFlow):
                 ),
                 vol.Required(
                     "ai_task_entity", default=current.get("ai_task_entity")
-                ): selector.selector(
-                    {"entity": {"filter": [{"domain": "ai_task"}]}}
-                ),
+                ): selector.selector({"entity": {"filter": [{"domain": "ai_task"}]}}),
                 vol.Optional(
                     "language",
                     default=current.get("language", self.hass.config.language),
@@ -165,6 +162,4 @@ class ChangelogTraductionOptionsFlow(config_entries.OptionsFlow):
                 ),
             }
         )
-        return self.async_show_form(
-            step_id="init", data_schema=schema, errors=errors
-        )
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
