@@ -1,4 +1,5 @@
 """Constants for the Changelog Traduction integration."""
+
 from __future__ import annotations
 
 DOMAIN = "changelog_traduction"
