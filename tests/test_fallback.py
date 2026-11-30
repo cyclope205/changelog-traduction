@@ -6,6 +6,7 @@ either a nested closure inside async_setup_entry (not importable on its
 own) or does real I/O (GitHub/Supervisor/AI Task calls). Same "pure logic,
 no I/O" philosophy as programme-tnt-fr's test_coordinator.py.
 """
+
 from custom_components.changelog_traduction import FALLBACK_STRINGS, _fallback
 
 
@@ -30,8 +31,7 @@ def test_fallback_falls_back_to_english_for_unsupported_language():
 def test_fallback_formats_all_kwargs():
     result = _fallback("fr", "no_changelog", title="TF1", version=" v2.0")
     assert result == (
-        "Mise à jour disponible pour TF1 v2.0 — notes de version non "
-        "disponibles pour cette source."
+        "Mise à jour disponible pour TF1 v2.0 — notes de version non disponibles pour cette source."
     )
 
 
