@@ -7,6 +7,7 @@ So async code is tested via plain asyncio.run() rather than
 @pytest.mark.asyncio, and hass is a lightweight MagicMock exposing only
 hass.services.async_call, which is all _deliver actually touches.
 """
+
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
