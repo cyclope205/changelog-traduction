@@ -130,7 +130,6 @@ def test_alert_mode_breaking_with_empty_summary_uses_translation_failed_fallback
     )
 
 
-
 # ---------------------------------------------------------------------------
 # _format_categorized_message: pure rendering of the three AI-categorized
 # bullet lists into the notification body (no I/O, no hass instance).
