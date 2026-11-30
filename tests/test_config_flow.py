@@ -9,6 +9,7 @@ async_step_user/async_step_init without needing real HA flow plumbing.
 Same no-fixture philosophy as the rest of this repo's tests (see
 conftest.py and .github/workflows/tests.yml).
 """
+
 import asyncio
 from unittest.mock import MagicMock
 
