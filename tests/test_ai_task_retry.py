@@ -16,6 +16,7 @@ disk I/O is patched out, and the GitHub fetch is patched out so this
 test only exercises the classification-failure/retry logic, not network
 code already covered elsewhere.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -63,14 +64,16 @@ def test_ai_task_failure_does_not_mark_version_as_notified():
 
     hass.bus.async_listen.side_effect = _capture_listener
 
-    with patch(
-        "homeassistant.helpers.storage.Store.async_load",
-        AsyncMock(return_value={}),
-    ), patch(
-        "homeassistant.helpers.storage.Store.async_save", AsyncMock()
-    ) as mock_save, patch(
-        "custom_components.changelog_traduction._fetch_github_release_body",
-        AsyncMock(return_value="Some changelog text"),
+    with (
+        patch(
+            "homeassistant.helpers.storage.Store.async_load",
+            AsyncMock(return_value={}),
+        ),
+        patch("homeassistant.helpers.storage.Store.async_save", AsyncMock()) as mock_save,
+        patch(
+            "custom_components.changelog_traduction._fetch_github_release_body",
+            AsyncMock(return_value="Some changelog text"),
+        ),
     ):
         run(async_setup_entry(hass, entry))
 
