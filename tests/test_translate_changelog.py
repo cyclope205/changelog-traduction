@@ -9,7 +9,6 @@ classified. _translate_changelog now returns the _AI_CLASSIFICATION_UNKNOWN
 sentinel on failure instead, so the version can be safely re-evaluated
 later without ever having sent a false-positive "not breaking" verdict.
 """
-
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 
@@ -69,7 +68,9 @@ def test_alert_mode_ai_confirms_not_breaking_returns_none():
 
 def test_alert_mode_ai_confirms_breaking_returns_summary():
     hass = _make_hass(
-        return_value={"data": {"has_breaking_changes": True, "summary": "Removed the foo service."}}
+        return_value={
+            "data": {"has_breaking_changes": True, "summary": "Removed the foo service."}
+        }
     )
     result = run(
         _translate_changelog(
@@ -102,11 +103,8 @@ def test_normal_mode_ai_empty_response_uses_translation_failed_fallback():
     hass = _make_hass(return_value={"data": ""})
     result = run(
         _translate_changelog(
-            hass,
-            {"ai_task_entity": "ai_task.gemini"},
-            "Some Integration",
-            "some changelog text",
-            "en",
+            hass, {"ai_task_entity": "ai_task.gemini"}, "Some Integration",
+            "some changelog text", "en",
         )
     )
     assert result == (
@@ -119,7 +117,9 @@ def test_alert_mode_breaking_with_empty_summary_uses_translation_failed_fallback
     # confirmed a breaking change yet failed to produce the actual text -
     # same "translation_failed" wording applies here too, not
     # "no_changelog" (the release notes were found and were breaking).
-    hass = _make_hass(return_value={"data": {"has_breaking_changes": True, "summary": ""}})
+    hass = _make_hass(
+        return_value={"data": {"has_breaking_changes": True, "summary": ""}}
+    )
     result = run(
         _translate_changelog(
             hass, _alert_mode_options(), "Some Integration", "some changelog text", "en"
@@ -130,10 +130,12 @@ def test_alert_mode_breaking_with_empty_summary_uses_translation_failed_fallback
     )
 
 
+
 # ---------------------------------------------------------------------------
 # _format_categorized_message: pure rendering of the three AI-categorized
 # bullet lists into the notification body (no I/O, no hass instance).
 # ---------------------------------------------------------------------------
+
 
 def test_format_categorized_message_all_sections_populated():
     message = _format_categorized_message(
@@ -151,7 +153,9 @@ def test_format_categorized_message_all_sections_populated():
     # New features come first, then fixes, then breaking changes - matches
     # the order a changelog reader expects (what's new, what's fixed, what
     # might break your setup, roughly ascending severity).
-    assert message.index("🆕 New") < message.index("🔧 Fixed") < message.index("⚠️ Breaking changes")
+    assert message.index("🆕 New") < message.index("🔧 Fixed") < message.index(
+        "⚠️ Breaking changes"
+    )
 
 
 def test_format_categorized_message_empty_categories_use_none_placeholder():
@@ -197,6 +201,7 @@ def test_format_categorized_message_omits_version_line_when_none():
 # _translate_changelog: normal-mode (non-alert) structured categorization.
 # ---------------------------------------------------------------------------
 
+
 def _normal_mode_options():
     return {"ai_task_entity": "ai_task.gemini"}
 
@@ -213,11 +218,8 @@ def test_normal_mode_categorizes_ai_response_into_sections():
     )
     result = run(
         _translate_changelog(
-            hass,
-            _normal_mode_options(),
-            "Some Integration",
-            "some changelog text",
-            "en",
+            hass, _normal_mode_options(), "Some Integration",
+            "some changelog text", "en",
         )
     )
     assert "🆕 New\n• Added a genre filter." in result
@@ -237,11 +239,8 @@ def test_normal_mode_all_empty_categories_is_not_translation_failed():
     )
     result = run(
         _translate_changelog(
-            hass,
-            _normal_mode_options(),
-            "Some Integration",
-            "some changelog text",
-            "en",
+            hass, _normal_mode_options(), "Some Integration",
+            "some changelog text", "en",
         )
     )
     assert "failed" not in result.lower()
@@ -252,16 +251,14 @@ def test_normal_mode_all_empty_categories_is_not_translation_failed():
 
 def test_normal_mode_passes_structure_and_version_line_to_ai_task():
     hass = _make_hass(
-        return_value={"data": {"new_features": ["X"], "fixes": [], "breaking_changes": []}}
+        return_value={
+            "data": {"new_features": ["X"], "fixes": [], "breaking_changes": []}
+        }
     )
     result = run(
         _translate_changelog(
-            hass,
-            _normal_mode_options(),
-            "Some Integration",
-            "some changelog text",
-            "en",
-            version_line="1.0 → 2.0",
+            hass, _normal_mode_options(), "Some Integration",
+            "some changelog text", "en", version_line="1.0 → 2.0",
         )
     )
     assert result.startswith("1.0 → 2.0\n\n🆕 New")
@@ -281,11 +278,8 @@ def test_normal_mode_ai_task_exception_uses_translation_failed_fallback():
     hass = _make_hass(side_effect=RuntimeError("AI Task unavailable"))
     result = run(
         _translate_changelog(
-            hass,
-            _normal_mode_options(),
-            "Some Integration",
-            "some changelog text",
-            "en",
+            hass, _normal_mode_options(), "Some Integration",
+            "some changelog text", "en",
         )
     )
     assert result == (
