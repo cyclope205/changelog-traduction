@@ -107,7 +107,9 @@ def test_normal_mode_ai_empty_response_uses_translation_failed_fallback():
             "some changelog text", "en",
         )
     )
-    assert result == "Some Integration: update available (automatic translation failed - ai_task.gemini)."
+    assert result == (
+        "Some Integration: update available (automatic translation failed - ai_task.gemini)."
+    )
 
 
 def test_alert_mode_breaking_with_empty_summary_uses_translation_failed_fallback():
@@ -123,7 +125,9 @@ def test_alert_mode_breaking_with_empty_summary_uses_translation_failed_fallback
             hass, _alert_mode_options(), "Some Integration", "some changelog text", "en"
         )
     )
-    assert result == "Some Integration: update available (automatic translation failed - ai_task.gemini)."
+    assert result == (
+        "Some Integration: update available (automatic translation failed - ai_task.gemini)."
+    )
 
 
 
@@ -276,4 +280,7 @@ def test_normal_mode_ai_task_exception_uses_translation_failed_fallback():
             "some changelog text", "en",
         )
     )
-    assert result == "Some Integration: update available. Summary unavailable. The ai_task.gemini service appears to be temporarily unavailable (overload, etc.)."
+    assert result == (
+        "Some Integration: update available. Summary unavailable. The ai_task.gemini "
+        "service appears to be temporarily unavailable (overload, etc.)."
+    )
